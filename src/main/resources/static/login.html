@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Login - PRODUCT MANAGEMENT SYSTEM</title>
+
+    <!-- CSS File -->
+    <link rel="stylesheet" href="/style.css">
+
+</head>
+
+<body>
+
+    <!-- Login Container -->
+    <div class="login-container">
+
+        <!-- Header Section -->
+        <div class="login-header">
+
+            <h2>Product Management System</h2>
+
+            <h1>Admin Login</h1>
+
+            <p>Login to access Dashboard & Product Management</p>
+
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm">
+
+            <!-- Username -->
+            <div class="form-group">
+
+                <label for="username">Username / Email</label>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter Username or Email"
+                    required>
+
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+
+                <label for="password">Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter Password"
+                    required>
+
+                <button type="button" id="showPassword">
+                    Show Password
+                </button>
+
+            </div>
+
+            <!-- Login Button -->
+            <button type="submit" id="loginButton">
+                ADMIN LOGIN
+            </button>
+
+            <!-- Login Message -->
+            <p id="message"></p>
+
+        </form>
+
+    </div>
+
+    <!-- JavaScript File -->
+    <script src="/script.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management System - Admin Dashboard</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-white flex h-screen overflow-hidden font-sans">
+
+    <!-- Left Sidebar -->
+    <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between shadow-xl">
+
+        <div>
+            <div class="p-6 flex items-center space-x-3 border-b border-slate-800">
+                <span class="text-2xl">🖥️</span>
+                <div>
+                    <h2 class="font-bold text-sm tracking-wide text-indigo-400">Desktop Billing</h2>
+                    <p class="text-xs text-slate-400">Admin Panel</p>
+                </div>
+            </div>
+
+            <nav class="mt-6 space-y-1 px-4">
+
+                <!-- Dashboard -->
+                <a href="/dashboard.html"
+                   class="flex items-center space-x-3 px-4 py-3 rounded-lg text-sm bg-indigo-600 text-white font-medium">
+                    <span>📊</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <!-- Products -->
+                <a href="/dashboard.html"
+                   class="flex items-center space-x-3 px-4 py-3 rounded-lg text-sm text-slate-300 hover:bg-slate-800">
+                    <span>📦</span>
+                    <span>Products</span>
+                </a>
+
+                <!-- Customers -->
+                <a href="/customers.html"
+                   class="flex items-center space-x-3 px-4 py-3 rounded-lg text-sm text-slate-300 hover:bg-slate-800">
+                    <span>👥</span>
+                    <span>Customers</span>
+                </a>
+				
+				<!-- Billing -->
+				<a href="/billing.html"
+				   class="flex items-center space-x-3 px-4 py-3 rounded-lg text-sm text-slate-300 hover:bg-slate-800">
+				    <span>🧾</span>
+				    <span>Billing</span>
+				</a>
+
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-slate-800">
+            <a href="/login/admin"
+               class="flex items-center space-x-3 px-4 py-2.5 text-sm text-red-400 hover:bg-red-500/10 rounded-lg">
+                <span>🚪</span>
+                <span>Logout</span>
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-screen overflow-y-auto">
+
+        <!-- Header -->
+        <header class="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-8 shadow-sm">
+            <div class="text-sm text-slate-500 font-medium">
+                Home / <span class="text-slate-800 font-semibold">Dashboard & Products</span>
+            </div>
+
+            <div class="flex items-center space-x-3 bg-indigo-50 border border-indigo-100 px-3.5 py-1.5 rounded-full">
+                <span class="w-7 h-7 bg-indigo-600 text-white rounded-full flex items-center justify-center text-xs font-bold">A</span>
+                <span class="text-sm font-semibold text-slate-700">Admin User</span>
+            </div>
+        </header>
+
+        <!-- Dashboard Body -->
+        <div class="p-8">
+
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-800">Product Management</h1>
+                    <p class="text-sm text-slate-500 mt-1">
+                        Manage your product catalog, stock levels, GST tax rates, and MRP pricing.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="window.location.href='/manage_categories.html'"
+                            class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm transition">
+                        📁 Manage Categories
+                    </button>
+
+                    <button type="button" onclick="openModal()"
+                            class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-lg">
+                        + Add New Product
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Cards -->
+            <div class="grid grid-cols-4 gap-6 mb-8">
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <span class="text-xs font-bold text-slate-400 uppercase">Total Products</span>
+                    <h3 id="totalProductsCount" class="text-3xl font-extrabold text-slate-800 mt-2">0</h3>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <span class="text-xs font-bold text-slate-400 uppercase">Inventory Value</span>
+                    <h3 id="totalInventoryValue" class="text-3xl font-extrabold text-slate-800 mt-2">₹0.00</h3>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <span class="text-xs font-bold text-amber-500 uppercase">Low Stock Alerts</span>
+                    <h3 id="lowStockCount" class="text-3xl font-extrabold text-amber-600 mt-2">0</h3>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <span class="text-xs font-bold text-red-500 uppercase">Out of Stock</span>
+                    <h3 id="outOfStockCount" class="text-3xl font-extrabold text-red-600 mt-2">0</h3>
+                </div>
+
+            </div>
+
+            <!-- Product Inventory Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+                <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                    <h3 class="font-bold text-slate-800">Product Inventory List</h3>
+
+                    <span class="text-xs text-slate-400 bg-slate-50 px-3 py-1 rounded-full border">
+                        Live Database
+                    </span>
+                </div>
+
+                <!-- Search & Dropdown Filters -->
+                <div class="p-6 border-b border-slate-100 bg-slate-50/50 space-y-4">
+                    <div>
+                        <input type="text"
+                               id="searchFilterInput"
+                               oninput="applyProductFilters()"
+                               placeholder="Search by Product Name, ID (PRO-...) or Description..."
+                               class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <div class="flex flex-wrap items-end gap-4">
+                        <div class="flex-1 min-w-[170px]">
+                            <label for="filterCategory" class="block text-xs font-bold text-slate-500 uppercase mb-1.5">
+                                Category
+                            </label>
+                            <select id="filterCategory"
+                                    onchange="handleFilterCategoryChange()"
+                                    class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-800">
+                                <option value="ALL">All Categories</option>
+                            </select>
+                        </div>
+
+                        <div class="flex-1 min-w-[170px]">
+                            <label for="filterSubcategory" class="block text-xs font-bold text-slate-500 uppercase mb-1.5">
+                                Subcategory
+                            </label>
+                            <select id="filterSubcategory"
+                                    disabled
+                                    onchange="applyProductFilters()"
+                                    class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 disabled:bg-slate-100 disabled:text-slate-400">
+                                <option value="ALL">All Subcategories</option>
+                            </select>
+                        </div>
+
+                        <div class="flex-1 min-w-[170px]">
+                            <label for="filterStockStatus" class="block text-xs font-bold text-slate-500 uppercase mb-1.5">
+                                Stock Status
+                            </label>
+                            <select id="filterStockStatus"
+                                    onchange="applyProductFilters()"
+                                    class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-800">
+                                <option value="ALL">All Stock Levels</option>
+                                <option value="IN_STOCK">In Stock</option>
+                                <option value="LOW_STOCK">Low Stock</option>
+                                <option value="OUT_OF_STOCK">Out of Stock</option>
+                            </select>
+                        </div>
+
+                        <div class="flex-1 min-w-[170px]">
+                            <label for="filterStatus" class="block text-xs font-bold text-slate-500 uppercase mb-1.5">
+                                Status
+                            </label>
+                            <select id="filterStatus"
+                                    onchange="applyProductFilters()"
+                                    class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-800">
+                                <option value="ALL">All Status</option>
+                                <option value="ACTIVE">Active</option>
+                                <option value="INACTIVE">Inactive</option>
+                            </select>
+                        </div>
+
+                        <button type="button"
+                                onclick="resetProductFilters()"
+                                class="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-100">
+                            Reset Filters
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-400 text-xs uppercase font-bold border-b">
+                                <th class="py-4 px-6">ID</th>
+                                <th class="py-4 px-6">Product Name & Description</th>
+                                <th class="py-4 px-6">Category / Subcategory</th>
+                                <th class="py-4 px-6">Base Price</th>
+                                <th class="py-4 px-6">GST (%)</th>
+                                <th class="py-4 px-6">MRP with Tax</th>
+                                <th class="py-4 px-6">Available Stock</th>
+                                <th class="py-4 px-6">Status</th>
+                                <th class="py-4 px-6">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="productTableBody" class="text-sm text-slate-600 divide-y divide-slate-100">
+                            <tr>
+                                <td colspan="9" class="py-12 text-center text-slate-400">
+                                    Loading products...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Add / Edit Product Modal -->
+    <div id="productModal"
+         class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+
+        <div class="bg-white rounded-2xl w-full max-w-4xl p-8 shadow-2xl relative max-h-[95vh] overflow-y-auto">
+
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 id="modalTitle" class="text-2xl font-bold text-slate-800">
+                        Add New Product
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">
+                        Enter product details and pricing information.
+                    </p>
+                </div>
+
+                <button type="button" onclick="closeModal()"
+                        class="text-slate-400 hover:text-slate-700 text-2xl">
+                    &times;
+                </button>
+            </div>
+
+            <form id="productForm" onsubmit="saveProduct(event)" class="space-y-5">
+
+                <!-- Product Name -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">
+                        Product Name <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="name" required
+                           oninput="onProductNameInput()"
+                           placeholder="Enter product name"
+                           class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm read-only:bg-slate-100 read-only:text-slate-500">
+                </div>
+
+                <!-- Category and Subcategory -->
+                <div class="grid grid-cols-2 gap-5">
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">
+                            Category <span class="text-red-500">*</span>
+                        </label>
+
+                        <select id="category" required onchange="onCategoryChange()"
+                                class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm bg-white disabled:bg-slate-100 disabled:text-slate-500">
+                            <option value="">-- Select Category --</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">
+                            Subcategory <span class="text-red-500">*</span>
+                        </label>
+
+                        <select id="subcategory" required disabled onchange="onSubcategoryManualChange()"
+                                class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm bg-white disabled:bg-slate-100 disabled:text-slate-500">
+                            <option value="">-- Select Subcategory --</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- Pricing Details -->
+                <div class="border-t border-slate-100 pt-5">
+                    <h3 class="font-bold text-slate-800 mb-4">Pricing & Tax Details</h3>
+
+                    <div class="grid grid-cols-2 gap-5">
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">
+                                Purchase / Cost Price (₹)
+                            </label>
+                            <input type="number" id="purchasePrice"
+                                   min="0" step="0.01"
+                                   oninput="calculateMRP()"
+                                   placeholder="Cost to buy"
+                                   class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm read-only:bg-slate-100 read-only:text-slate-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">
+                                Base / Selling Price (₹) <span class="text-red-500">*</span>
+                            </label>
+                            <input type="number" id="basePrice" min="0" step="0.01" required
+                                   oninput="calculateMRP()"
+                                   placeholder="Enter selling price"
+                                   class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">
+                                GST Rate (%) <span class="text-red-500">*</span>
+                            </label>
+
+                            <select id="gstPercent" required onchange="calculateMRP()"
+                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm bg-white">
+                                <option value="">-- Select GST --</option>
+                                <option value="0">0% (Nil / Exempt)</option>
+                                <option value="5">5% GST</option>
+                                <option value="12">12% GST</option>
+                                <option value="18">18% GST</option>
+                                <option value="28">28% GST</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">
+                                Total MRP with Tax (₹)
+                            </label>
+                            <input type="number" id="mrpWithTax" readonly
+                                   placeholder="₹0.00"
+                                   class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm bg-slate-50">
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Profit Summary -->
+                <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-5">
+                    <h3 class="text-sm font-bold text-indigo-900 mb-3">
+                        Estimated Unit Profit
+                    </h3>
+
+                    <div id="estimatedProfit" class="text-2xl font-bold text-indigo-700">
+                        ₹0.00 (0.00%)
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mt-4 text-sm">
+                        <div>
+                            <span class="text-slate-500">Tax Amount:</span>
+                            <strong id="taxAmount" class="text-slate-800 ml-1">₹0.00</strong>
+                        </div>
+
+                        <div>
+                            <span class="text-slate-500">Total MRP:</span>
+                            <strong id="totalMrp" class="text-slate-800 ml-1">₹0.00</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory Details -->
+                <div class="border-t border-slate-100 pt-5">
+                    <h3 class="font-bold text-slate-800 mb-4">Inventory Details</h3>
+
+                    <div class="grid grid-cols-2 gap-5">
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">
+                                Available Stock <span class="text-red-500">*</span>
+                            </label>
+                            <input type="number" id="availableStock" min="0" required
+                                   placeholder="Enter quantity"
+                                   class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">
+                                Low Stock Alert Level
+                            </label>
+                            <input type="number" id="lowStockAlertLevel" min="0"
+                                   placeholder="Enter alert quantity"
+                                   class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm">
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Product Status (Active by default on Add; editable on Edit) -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">
+                        Product Status <span class="text-red-500">*</span>
+                    </label>
+
+                    <select id="status" required
+                            class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm bg-white disabled:bg-slate-100 disabled:text-slate-500">
+                        <option value="ACTIVE" selected>Active</option>
+                        <option value="INACTIVE">Inactive</option>
+                    </select>
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">
+                        Description / Notes
+                    </label>
+                    <textarea id="description" rows="3"
+                              placeholder="Enter product description or additional notes"
+                              class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm resize-none read-only:bg-slate-100 read-only:text-slate-500"></textarea>
+                </div>
+
+                <!-- Form Buttons -->
+                <div class="flex justify-end gap-3 border-t border-slate-100 pt-5">
+
+                    <button type="reset" onclick="resetAddForm()"
+                            class="px-6 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200">
+                        Clear
+                    </button>
+
+                    <button type="submit" id="saveProductButton"
+                            class="px-6 py-2.5 text-sm font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700">
+                        Save Product
+                    </button>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Stock Adjustment Modal -->
+    <div id="stockModal"
+         class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">Adjust Product Stock</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Add or reduce available stock levels.</p>
+                </div>
+                <button type="button" onclick="closeStockModal()"
+                        class="text-slate-400 hover:text-slate-700 text-2xl leading-none">
+                    &times;
+                </button>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-4 flex justify-between items-center text-sm">
+                <div>
+                    <div class="text-xs text-slate-400">Product Name</div>
+                    <div id="stockProductName" class="font-semibold text-slate-800">-</div>
+                </div>
+                <div class="text-right">
+                    <div class="text-xs text-slate-400">Current Stock</div>
+                    <div id="currentStockValue" class="font-bold text-slate-900">0</div>
+                </div>
+            </div>
+
+            <form id="stockForm" onsubmit="submitStockAdjustment(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Stock Action</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="addStockModeBtn" onclick="setStockMode('ADD')"
+                                class="py-2 text-xs font-semibold rounded-xl border border-emerald-600 bg-emerald-600 text-white">
+                            + Add Stock
+                        </button>
+                        <button type="button" id="reduceStockModeBtn" onclick="setStockMode('REDUCE')"
+                                class="py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
+                            - Reduce Stock
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="stockQuantityInput" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                        Quantity <span class="text-red-500">*</span>
+                    </label>
+                    <input type="number" id="stockQuantityInput" min="1" required
+                           oninput="updateStockPreview()"
+                           placeholder="Enter quantity"
+                           class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm">
+                </div>
+
+                <div>
+                    <label for="stockReasonInput" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                        Reason / Note (Optional)
+                    </label>
+                    <input type="text" id="stockReasonInput"
+                           placeholder="e.g. New shipment, Damaged item, Audit"
+                           class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm">
+                </div>
+
+                <div id="stockPreviewBox" class="bg-indigo-50 border border-indigo-100 rounded-xl px-3.5 py-2.5 text-xs text-indigo-900 flex justify-between items-center">
+                    <span>Updated Available Stock:</span>
+                    <strong id="previewNewStock" class="text-sm font-bold">0</strong>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeStockModal()"
+                            class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200">
+                        Cancel
+                    </button>
+                    <button type="submit" id="confirmStockBtn"
+                            class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700">
+                        Update Stock
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal"
+         class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <h3 class="text-lg font-bold text-slate-800">Delete Product</h3>
+            <p class="text-sm text-slate-600 mt-2">
+                Are you sure you want to delete <strong id="deleteProductName" class="text-slate-900"></strong>?
+            </p>
+            <div class="flex justify-end gap-3 mt-6">
+                <button type="button" onclick="closeDeleteModal()"
+                        class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200">
+                    Cancel
+                </button>
+                <button type="button" onclick="deleteProduct()"
+                        class="px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-xl hover:bg-red-700">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastNotification"
+         class="fixed bottom-6 right-6 z-50 hidden bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl">
+        <h4 id="toastTitle" class="text-sm font-bold">Success!</h4>
+        <p id="toastMessage" class="text-xs text-slate-300 mt-1">
+            Product updated successfully.
+        </p>
+    </div>
+
+    <script>
+        const CATEGORY_API_URL = '/api/categories';
+        const SUBCATEGORY_API_URL = '/api/subcategories';
+        const PRODUCT_API_URL = '/api/products';
+
+        const SUBCATEGORY_MATCH_GROUPS = {
+            mobiles: ['mobile', 'mobiles', 'smartphone', 'smartphones', 'phone', 'phones', 'redmi', 'samsung', 'iphone', 'realme', 'vivo', 'oppo', 'oneplus', 'poco', 'iqoo'],
+            laptops: ['laptop', 'laptops', 'notebook', 'macbook', 'pc', 'computer', 'computers'],
+            audio: ['audio', 'headphone', 'headphones', 'earbud', 'earbuds', 'earphone', 'earphones', 'speaker', 'speakers', 'buds', 'neckband'],
+            tv: ['tv', 'television', 'smart tv', 'led tv', 'oled'],
+            accessories: ['accessory', 'accessories', 'charger', 'chargers', 'cable', 'cables', 'cover', 'case', 'powerbank', 'mouse', 'keyboard'],
+            footwear: ['footwear', 'shoe', 'shoes', 'sneaker', 'sneakers', 'sandal', 'sandals', 'slipper', 'slippers', 'boots'],
+            kids: ['kid', 'kids', 'child', 'children', 'boy', 'boys', 'girl', 'girls', 'frock', 'tshirt', 't-shirt']
+        };
+
+        let productsData = [];
+        let categoriesCache = [];
+        let selectedProductId = null;
+        let stockProductId = null;
+        let stockActionMode = 'ADD';
+        let editingProductId = null;
+        let userManuallyPickedSubcategory = false;
+        let toastTimer;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProducts();
+            loadCategoriesDropdown();
+        });
+
+        function showToast(title, message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastTitle').innerText = title;
+            document.getElementById('toastMessage').innerText = message;
+            toast.classList.remove('hidden');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function getStockStatusCode(product) {
+            const stock = Number(product.availableStock || 0);
+            const threshold = product.lowStockAlertLevel != null && product.lowStockAlertLevel !== ''
+                ? Number(product.lowStockAlertLevel)
+                : 5;
+
+            if (stock === 0) return 'OUT_OF_STOCK';
+            if (stock <= threshold) return 'LOW_STOCK';
+            return 'IN_STOCK';
+        }
+
+        function populateFilterCategories() {
+            const filterCat = document.getElementById('filterCategory');
+            const previousCat = filterCat.value || 'ALL';
+
+            const categories = [...new Set(
+                productsData
+                    .map(p => (p.category || '').trim())
+                    .filter(Boolean)
+            )];
+
+            filterCat.innerHTML = '<option value="ALL">All Categories</option>';
+            categories.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                filterCat.appendChild(opt);
+            });
+
+            if (categories.includes(previousCat)) {
+                filterCat.value = previousCat;
+            } else {
+                filterCat.value = 'ALL';
+            }
+
+            populateFilterSubcategories(filterCat.value);
+        }
+
+        async function populateFilterSubcategories(selectedCategory = 'ALL') {
+            const filterSub = document.getElementById('filterSubcategory');
+            filterSub.innerHTML = '<option value="ALL">All Subcategories</option>';
+            filterSub.value = 'ALL';
+
+            if (!selectedCategory || selectedCategory === 'ALL') {
+                filterSub.disabled = true;
+                return;
+            }
+
+            filterSub.disabled = false;
+            const cleanSelected = selectedCategory.trim().toLowerCase();
+
+            if (!Array.isArray(categoriesCache) || categoriesCache.length === 0) {
+                try {
+                    const catRes = await fetch(CATEGORY_API_URL);
+                    if (catRes.ok) {
+                        const cats = await catRes.json();
+                        categoriesCache = Array.isArray(cats) ? cats : [];
+                    }
+                } catch (err) {
+                    console.error('Error fetching categories for filter:', err);
+                }
+            }
+
+            const matchedCat = categoriesCache.find(
+                c => c.name && c.name.trim().toLowerCase() === cleanSelected
+            );
+
+            let subcategoryNames = [];
+
+            if (matchedCat && matchedCat.id != null) {
+                try {
+                    const subRes = await fetch(`${SUBCATEGORY_API_URL}/category/${matchedCat.id}`);
+                    if (subRes.ok) {
+                        const subs = await subRes.json();
+                        if (Array.isArray(subs)) {
+                            subcategoryNames = subs
+                                .map(s => (s.name || '').trim())
+                                .filter(Boolean);
+                        }
+                    }
+                } catch (err) {
+                    console.error('Error fetching subcategories for filter:', err);
+                }
+            }
+
+            if (subcategoryNames.length === 0) {
+                subcategoryNames = [...new Set(
+                    productsData
+                        .filter(p => (p.category || '').trim().toLowerCase() === cleanSelected)
+                        .map(p => (p.subcategory || '').trim())
+                        .filter(Boolean)
+                )];
+            }
+
+            const seen = new Set();
+            subcategoryNames.forEach(subName => {
+                const key = subName.toLowerCase();
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    const opt = document.createElement('option');
+                    opt.value = subName;
+                    opt.textContent = subName;
+                    filterSub.appendChild(opt);
+                }
+            });
+        }
+
+        async function handleFilterCategoryChange() {
+            const selectedCategory = document.getElementById('filterCategory').value;
+            await populateFilterSubcategories(selectedCategory);
+            applyProductFilters();
+        }
+
+        function getFilteredProducts() {
+            const query = (document.getElementById('searchFilterInput')?.value || '').trim().toLowerCase();
+            const selectedCategory = document.getElementById('filterCategory')?.value || 'ALL';
+            const selectedSubcategory = document.getElementById('filterSubcategory')?.value || 'ALL';
+            const selectedStock = document.getElementById('filterStockStatus')?.value || 'ALL';
+            const selectedStatus = document.getElementById('filterStatus')?.value || 'ALL';
+
+            return productsData.filter(p => {
+                const idText = String(p.id || '').trim().toLowerCase();
+                const proCodeText = `pro-${idText}`;
+                const nameText = String(p.name || '').trim().toLowerCase();
+
+                const matchesSearch = !query ||
+                    nameText.startsWith(query) ||
+                    idText.startsWith(query) ||
+                    proCodeText.startsWith(query);
+
+                const matchesCategory = selectedCategory === 'ALL' ||
+                    String(p.category || '').trim().toLowerCase() === selectedCategory.trim().toLowerCase();
+
+                const matchesSubcategory = selectedSubcategory === 'ALL' ||
+                    String(p.subcategory || '').trim().toLowerCase() === selectedSubcategory.trim().toLowerCase();
+
+                const matchesStock = selectedStock === 'ALL' ||
+                    getStockStatusCode(p) === selectedStock;
+
+                const productStatus = String(p.status || 'ACTIVE').toUpperCase();
+                const matchesStatus = selectedStatus === 'ALL' ||
+                    productStatus === selectedStatus;
+
+                return matchesSearch && matchesCategory && matchesSubcategory && matchesStock && matchesStatus;
+            });
+        }
+
+        function renderProductsTable(list) {
+            const tbody = document.getElementById('productTableBody');
+            tbody.innerHTML = '';
+
+            if (!Array.isArray(list) || list.length === 0) {
+                const emptyMessage = productsData.length === 0
+                    ? 'No products available in the database yet.'
+                    : 'No products match the selected filters.';
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="py-12 text-center text-slate-400">
+                            ${emptyMessage}
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            list.forEach(p => {
+                const stock = Number(p.availableStock || 0);
+                const basePrice = Number(p.basePrice || 0);
+                const gst = Number(p.gstPercent || 0);
+                const mrp = Number(p.mrpWithTax || 0);
+
+                const stockCode = getStockStatusCode(p);
+                const stockStatus = stockCode === 'OUT_OF_STOCK'
+                    ? 'Out of Stock'
+                    : stockCode === 'LOW_STOCK'
+                        ? 'Low Stock'
+                        : 'In Stock';
+
+                const stockBadgeStyle = stockCode === 'OUT_OF_STOCK'
+                    ? 'bg-red-100 text-red-700'
+                    : stockCode === 'LOW_STOCK'
+                        ? 'bg-amber-100 text-amber-700'
+                        : 'bg-emerald-100 text-emerald-700';
+
+                const productStatus = (p.status || 'ACTIVE').toUpperCase();
+                const statusColor = productStatus === 'ACTIVE'
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : 'bg-slate-200 text-slate-700';
+
+                const row = `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-4 px-6 font-medium text-slate-800">${p.id}</td>
+                        <td class="py-4 px-6">
+                            <div class="font-semibold text-slate-900">${p.name || '-'}</div>
+                            <div class="text-xs text-slate-400 mt-1">${p.description || 'No description'}</div>
+                        </td>
+                        <td class="py-4 px-6">
+                            <div>${p.category || '-'}</div>
+                            <div class="text-xs text-slate-400 mt-1">${p.subcategory || '-'}</div>
+                        </td>
+                        <td class="py-4 px-6">
+                            ₹${basePrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        </td>
+                        <td class="py-4 px-6">${gst}%</td>
+                        <td class="py-4 px-6 font-bold text-slate-800">
+                            ₹${mrp.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        </td>
+                        <td class="py-4 px-6">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold ${stockBadgeStyle}">
+                                ${stockStatus} (${stock})
+                            </span>
+                        </td>
+                        <td class="py-4 px-6">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold ${statusColor}">
+                                ${productStatus === 'ACTIVE' ? 'Active' : 'Inactive'}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6">
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="editProduct(${p.id})"
+                                        class="px-3 py-1.5 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg">
+                                    Edit
+                                </button>
+                                <button type="button" onclick="openStockModal(${p.id})"
+                                        class="px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg">
+                                    Stock
+                                </button>
+                                <button type="button" onclick="confirmDeleteProduct(${p.id})"
+                                        class="px-3 py-1.5 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg">
+                                    Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+
+                tbody.insertAdjacentHTML('beforeend', row);
+            });
+        }
+
+        function applyProductFilters() {
+            const query = (document.getElementById('searchFilterInput')?.value || '').trim();
+            const filtered = getFilteredProducts();
+
+            if (query) {
+                filtered.sort((a, b) =>
+                    String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' })
+                );
+            }
+
+            renderProductsTable(filtered);
+        }
+
+        async function resetProductFilters() {
+            document.getElementById('searchFilterInput').value = '';
+            document.getElementById('filterCategory').value = 'ALL';
+            await populateFilterSubcategories('ALL');
+            document.getElementById('filterStockStatus').value = 'ALL';
+            document.getElementById('filterStatus').value = 'ALL';
+            applyProductFilters();
+        }
+
+        async function loadCategoriesDropdown(selectedCategoryName = '') {
+            const categorySelect = document.getElementById('category');
+            const subcategorySelect = document.getElementById('subcategory');
+
+            categorySelect.innerHTML = '<option value="">-- Select Category --</option>';
+            subcategorySelect.innerHTML = '<option value="">-- Select Subcategory --</option>';
+            subcategorySelect.disabled = true;
+
+            try {
+                const res = await fetch(CATEGORY_API_URL);
+                if (!res.ok) return;
+
+                const categories = await res.json();
+                categoriesCache = Array.isArray(categories) ? categories : [];
+
+                let matchedCategoryId = '';
+
+                categoriesCache.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.id;
+                    option.textContent = cat.name;
+                    option.dataset.name = cat.name;
+
+                    if (
+                        selectedCategoryName &&
+                        cat.name &&
+                        cat.name.trim().toLowerCase() === String(selectedCategoryName).trim().toLowerCase()
+                    ) {
+                        option.selected = true;
+                        matchedCategoryId = cat.id;
+                    }
+
+                    categorySelect.appendChild(option);
+                });
+
+                if (matchedCategoryId) {
+                    await loadSubcategoriesByCategoryId(matchedCategoryId);
+                }
+            } catch (err) {
+                console.error('Error loading categories:', err);
+            }
+        }
+
+        function findBestSubcategoryValue(subcategorySelect, productName) {
+            const options = Array.from(subcategorySelect.options).filter(opt => opt.value !== '');
+            if (options.length === 0) return '';
+
+            const cleanProduct = (productName || '').trim().toLowerCase();
+            if (!cleanProduct) {
+                return options[0].value;
+            }
+
+            const directMatch = options.find(opt => {
+                const subText = (opt.textContent || '').trim().toLowerCase();
+                return subText && (cleanProduct.includes(subText) || subText.includes(cleanProduct));
+            });
+            if (directMatch) return directMatch.value;
+
+            for (const keywords of Object.values(SUBCATEGORY_MATCH_GROUPS)) {
+                const productHit = keywords.some(kw => cleanProduct.includes(kw));
+                if (productHit) {
+                    const groupMatch = options.find(opt => {
+                        const subText = (opt.textContent || '').trim().toLowerCase();
+                        return keywords.some(kw => subText.includes(kw));
+                    });
+                    if (groupMatch) return groupMatch.value;
+                }
+            }
+
+            return options[0].value;
+        }
+
+        function onProductNameInput() {
+            if (editingProductId || userManuallyPickedSubcategory) return;
+            const categorySelect = document.getElementById('category');
+            const subcategorySelect = document.getElementById('subcategory');
+            if (!categorySelect.value || subcategorySelect.disabled) return;
+
+            const productName = document.getElementById('name').value || '';
+            const bestVal = findBestSubcategoryValue(subcategorySelect, productName);
+            if (bestVal) {
+                subcategorySelect.value = bestVal;
+            }
+        }
+
+        function onSubcategoryManualChange() {
+            if (!editingProductId) {
+                userManuallyPickedSubcategory = true;
+            }
+        }
+
+        async function onCategoryChange(selectedSubcategoryName = '') {
+            if (!editingProductId) {
+                userManuallyPickedSubcategory = false;
+            }
+            const categorySelect = document.getElementById('category');
+            const categoryId = categorySelect.value;
+            await loadSubcategoriesByCategoryId(categoryId, selectedSubcategoryName);
+        }
+
+        async function loadSubcategoriesByCategoryId(categoryId, selectedSubcategoryName = '', keepDisabled = false) {
+            const subcategorySelect = document.getElementById('subcategory');
+            subcategorySelect.innerHTML = '<option value="">-- Select Subcategory --</option>';
+            subcategorySelect.disabled = true;
+
+            if (!categoryId) {
+                return;
+            }
+
+            try {
+                const res = await fetch(`${SUBCATEGORY_API_URL}/category/${categoryId}`);
+                if (!res.ok) return;
+
+                const subcategories = await res.json();
+
+                if (!Array.isArray(subcategories) || subcategories.length === 0) {
+                    subcategorySelect.innerHTML = '<option value="">No subcategories in this category</option>';
+                    subcategorySelect.disabled = true;
+                    return;
+                }
+
+                subcategories.forEach(sub => {
+                    const option = document.createElement('option');
+                    option.value = sub.name;
+                    option.textContent = sub.name;
+
+                    if (
+                        selectedSubcategoryName &&
+                        sub.name &&
+                        sub.name.trim().toLowerCase() === String(selectedSubcategoryName).trim().toLowerCase()
+                    ) {
+                        option.selected = true;
+                    }
+
+                    subcategorySelect.appendChild(option);
+                });
+
+                subcategorySelect.disabled = keepDisabled;
+
+                if (!keepDisabled && !selectedSubcategoryName && !userManuallyPickedSubcategory) {
+                    const productName = document.getElementById('name')?.value || '';
+                    const bestVal = findBestSubcategoryValue(subcategorySelect, productName);
+                    if (bestVal) {
+                        subcategorySelect.value = bestVal;
+                    }
+                }
+            } catch (err) {
+                console.error('Error loading subcategories:', err);
+                subcategorySelect.disabled = true;
+            }
+        }
+
+        async function openModal() {
+            document.getElementById('productForm').reset();
+            editingProductId = null;
+            userManuallyPickedSubcategory = false;
+
+            setEditModeFields(false);
+            document.getElementById('status').value = 'ACTIVE';
+            await loadCategoriesDropdown();
+
+            document.getElementById('modalTitle').innerText = 'Add New Product';
+            document.getElementById('saveProductButton').innerText = 'Save Product';
+            document.querySelector('#productForm button[type="reset"]').classList.remove('hidden');
+
+            calculateMRP();
+
+            const modal = document.getElementById('productModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function resetAddForm() {
+            userManuallyPickedSubcategory = false;
+            const subSelect = document.getElementById('subcategory');
+            subSelect.innerHTML = '<option value="">-- Select Subcategory --</option>';
+            subSelect.disabled = true;
+            setTimeout(() => {
+                document.getElementById('status').value = 'ACTIVE';
+                calculateMRP();
+            }, 0);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('productModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setSelectValue(id, value) {
+            const select = document.getElementById(id);
+            const actualValue = value == null ? '' : String(value);
+
+            if (actualValue && !Array.from(select.options).some(option => option.value === actualValue)) {
+                const option = document.createElement('option');
+                option.value = actualValue;
+                option.textContent = actualValue;
+                select.appendChild(option);
+            }
+
+            select.value = actualValue;
+        }
+
+        function setEditModeFields(isEditing) {
+            document.getElementById('name').readOnly = isEditing;
+            document.getElementById('category').disabled = isEditing;
+            document.getElementById('subcategory').disabled = isEditing;
+            document.getElementById('purchasePrice').readOnly = isEditing;
+            document.getElementById('status').disabled = !isEditing;
+            document.getElementById('description').readOnly = isEditing;
+            document.getElementById('basePrice').readOnly = false;
+            document.getElementById('gstPercent').disabled = false;
+            document.getElementById('availableStock').readOnly = false;
+            document.getElementById('lowStockAlertLevel').readOnly = false;
+        }
+
+        async function editProduct(id) {
+            const product = productsData.find(p => Number(p.id) === Number(id));
+            if (!product) {
+                showToast('Error', 'Product not found.');
+                return;
+            }
+
+            editingProductId = id;
+            setEditModeFields(false);
+            await loadCategoriesDropdown(product.category || '');
+
+            const catSelect = document.getElementById('category');
+            if (catSelect.value) {
+                await loadSubcategoriesByCategoryId(catSelect.value, product.subcategory || '', true);
+            } else {
+                setSelectValue('category', product.category || '');
+                setSelectValue('subcategory', product.subcategory || '');
+            }
+
+            document.getElementById('name').value = product.name || '';
+            setSelectValue('gstPercent', product.gstPercent);
+            setSelectValue('status', (product.status || 'ACTIVE').toUpperCase());
+
+            document.getElementById('purchasePrice').value = product.purchasePrice ?? '';
+            document.getElementById('basePrice').value = product.basePrice ?? '';
+            document.getElementById('availableStock').value = product.availableStock ?? '';
+            document.getElementById('lowStockAlertLevel').value = product.lowStockAlertLevel ?? '';
+            document.getElementById('description').value = product.description || '';
+
+            setEditModeFields(true);
+            calculateMRP();
+
+            document.getElementById('modalTitle').innerText = 'Edit Product';
+            document.getElementById('saveProductButton').innerText = 'Update Product';
+            document.querySelector('#productForm button[type="reset"]').classList.add('hidden');
+
+            const modal = document.getElementById('productModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        async function saveProduct(event) {
+            event.preventDefault();
+
+            const basePrice = parseFloat(document.getElementById('basePrice').value) || 0;
+            const gstPercent = parseFloat(document.getElementById('gstPercent').value) || 0;
+            const purchasePriceVal = document.getElementById('purchasePrice').value;
+            const lowStockVal = document.getElementById('lowStockAlertLevel').value;
+            const mrpWithTax = Number((basePrice + (basePrice * gstPercent / 100)).toFixed(2));
+
+            if (editingProductId) {
+                const payload = {
+                    basePrice: basePrice,
+                    gstPercent: gstPercent,
+                    mrpWithTax: mrpWithTax,
+                    availableStock: parseInt(document.getElementById('availableStock').value, 10) || 0,
+                    lowStockAlertLevel: lowStockVal !== '' ? parseInt(lowStockVal, 10) : null,
+                    status: document.getElementById('status').value
+                };
+
+                try {
+                    const response = await fetch(`${PRODUCT_API_URL}/${editingProductId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const msg = await response.text();
+                        throw new Error(msg || 'Failed to update product');
+                    }
+
+                    closeModal();
+                    showToast('Success', 'Product updated successfully.');
+                    await loadProducts();
+                } catch (error) {
+                    console.error('Update product error:', error);
+                    showToast('Error', error.message || 'Unable to update product.');
+                }
+                return;
+            }
+
+            const categorySelect = document.getElementById('category');
+            const selectedCatOption = categorySelect.options[categorySelect.selectedIndex];
+            const categoryName = selectedCatOption ? selectedCatOption.textContent.trim() : '';
+            const subcategoryName = document.getElementById('subcategory').value.trim();
+
+            if (!categoryName) {
+                showToast('Error', 'Please select a category.');
+                return;
+            }
+
+            if (!subcategoryName) {
+                showToast('Error', 'Please select a subcategory.');
+                return;
+            }
+
+            const newProduct = {
+                name: document.getElementById('name').value.trim(),
+                description: document.getElementById('description').value.trim(),
+                category: categoryName,
+                subcategory: subcategoryName,
+                purchasePrice: purchasePriceVal !== '' ? parseFloat(purchasePriceVal) : null,
+                basePrice: basePrice,
+                gstPercent: gstPercent,
+                mrpWithTax: mrpWithTax,
+                availableStock: parseInt(document.getElementById('availableStock').value, 10) || 0,
+                lowStockAlertLevel: lowStockVal !== '' ? parseInt(lowStockVal, 10) : null,
+                status: 'ACTIVE'
+            };
+
+            try {
+                const response = await fetch(PRODUCT_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newProduct)
+                });
+
+                if (!response.ok) {
+                    const msg = await response.text();
+                    throw new Error(msg || 'Failed to save product');
+                }
+
+                closeModal();
+                showToast('Success', 'Product saved successfully.');
+                await loadProducts();
+            } catch (error) {
+                console.error('Save product error:', error);
+                showToast('Error', error.message || 'Unable to save product.');
+            }
+        }
+
+        function openStockModal(id) {
+            const product = productsData.find(p => Number(p.id) === Number(id));
+            if (!product) {
+                showToast('Error', 'Product not found.');
+                return;
+            }
+
+            stockProductId = id;
+            stockActionMode = 'ADD';
+
+            document.getElementById('stockForm').reset();
+            document.getElementById('stockProductName').textContent = product.name || '-';
+            document.getElementById('currentStockValue').textContent = Number(product.availableStock || 0);
+
+            setStockMode('ADD');
+            updateStockPreview();
+
+            const modal = document.getElementById('stockModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('stockQuantityInput').focus();
+        }
+
+        function closeStockModal() {
+            const modal = document.getElementById('stockModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            stockProductId = null;
+        }
+
+        function setStockMode(mode) {
+            stockActionMode = mode === 'REDUCE' ? 'REDUCE' : 'ADD';
+
+            const addBtn = document.getElementById('addStockModeBtn');
+            const reduceBtn = document.getElementById('reduceStockModeBtn');
+
+            if (stockActionMode === 'ADD') {
+                addBtn.className = 'py-2 text-xs font-semibold rounded-xl border border-emerald-600 bg-emerald-600 text-white';
+                reduceBtn.className = 'py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50';
+            } else {
+                reduceBtn.className = 'py-2 text-xs font-semibold rounded-xl border border-red-600 bg-red-600 text-white';
+                addBtn.className = 'py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50';
+            }
+
+            updateStockPreview();
+        }
+
+        function updateStockPreview() {
+            const product = productsData.find(p => Number(p.id) === Number(stockProductId));
+            const currentStock = Number(product?.availableStock || 0);
+            const qty = parseInt(document.getElementById('stockQuantityInput').value, 10) || 0;
+
+            const newStock = stockActionMode === 'ADD' ? currentStock + qty : currentStock - qty;
+            const previewEl = document.getElementById('previewNewStock');
+            const boxEl = document.getElementById('stockPreviewBox');
+            const submitBtn = document.getElementById('confirmStockBtn');
+
+            if (newStock < 0) {
+                previewEl.textContent = `${newStock} (Insufficient stock)`;
+                boxEl.className = 'bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 text-xs text-red-700 flex justify-between items-center';
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                previewEl.textContent = `${currentStock} → ${newStock}`;
+                boxEl.className = 'bg-indigo-50 border border-indigo-100 rounded-xl px-3.5 py-2.5 text-xs text-indigo-900 flex justify-between items-center';
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        async function submitStockAdjustment(event) {
+            event.preventDefault();
+
+            if (stockProductId === null) {
+                showToast('Error', 'Please select a product.');
+                return;
+            }
+
+            const product = productsData.find(p => Number(p.id) === Number(stockProductId));
+            if (!product) {
+                showToast('Error', 'Product not found.');
+                return;
+            }
+
+            const currentStock = Number(product.availableStock || 0);
+            const qty = parseInt(document.getElementById('stockQuantityInput').value, 10);
+
+            if (!qty || qty <= 0) {
+                showToast('Error', 'Please enter a valid quantity greater than 0.');
+                return;
+            }
+
+            const updatedStock = stockActionMode === 'ADD' ? currentStock + qty : currentStock - qty;
+
+            if (updatedStock < 0) {
+                showToast('Error', 'Reduced stock cannot be less than 0.');
+                return;
+            }
+
+            const payload = {
+                basePrice: Number(product.basePrice || 0),
+                gstPercent: Number(product.gstPercent || 0),
+                mrpWithTax: Number(product.mrpWithTax || 0),
+                availableStock: updatedStock,
+                lowStockAlertLevel: product.lowStockAlertLevel ?? null,
+                status: (product.status || 'ACTIVE').toUpperCase()
+            };
+
+            try {
+                const response = await fetch(`${PRODUCT_API_URL}/${stockProductId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const msg = await response.text();
+                    throw new Error(msg || 'Failed to update stock');
+                }
+
+                const actionLabel = stockActionMode === 'ADD' ? 'added to' : 'reduced from';
+                closeStockModal();
+                showToast('Success', `${qty} units ${actionLabel} ${product.name}. New stock: ${updatedStock}.`);
+                await loadProducts();
+            } catch (error) {
+                console.error('Stock adjustment error:', error);
+                showToast('Error', error.message || 'Unable to update stock.');
+            }
+        }
+
+        function confirmDeleteProduct(id) {
+            const product = productsData.find(p => Number(p.id) === Number(id));
+            if (!product) {
+                showToast('Error', 'Product not found.');
+                return;
+            }
+
+            selectedProductId = id;
+            document.getElementById('deleteProductName').textContent = product.name;
+
+            const modal = document.getElementById('deleteModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            const modal = document.getElementById('deleteModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            selectedProductId = null;
+        }
+
+        async function deleteProduct() {
+            if (selectedProductId === null) {
+                showToast('Error', 'Please select a product.');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${PRODUCT_API_URL}/${selectedProductId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    closeDeleteModal();
+                    showToast('Success', 'Product deleted successfully.');
+                    await loadProducts();
+                } else if (response.status === 404) {
+                    showToast('Error', 'Product not found.');
+                } else {
+                    showToast('Error', 'Failed to delete product.');
+                }
+            } catch (error) {
+                console.error('Delete product error:', error);
+                showToast('Error', 'Something went wrong while deleting.');
+            }
+        }
+
+        function calculateMRP() {
+            const purchasePrice = parseFloat(document.getElementById('purchasePrice').value) || 0;
+            const basePrice = parseFloat(document.getElementById('basePrice').value) || 0;
+            const gstPercent = parseFloat(document.getElementById('gstPercent').value) || 0;
+
+            const taxAmount = basePrice * gstPercent / 100;
+            const mrp = basePrice + taxAmount;
+            const profit = basePrice - purchasePrice;
+            const profitPercentage = purchasePrice > 0
+                ? (profit / purchasePrice) * 100
+                : 0;
+
+            document.getElementById('mrpWithTax').value = mrp.toFixed(2);
+            document.getElementById('taxAmount').innerText = '₹' + taxAmount.toFixed(2);
+            document.getElementById('totalMrp').innerText = '₹' + mrp.toFixed(2);
+            document.getElementById('estimatedProfit').innerText =
+                '₹' + profit.toFixed(2) + ' (' + profitPercentage.toFixed(2) + '%)';
+        }
+
+        async function loadProducts() {
+            try {
+                const response = await fetch(PRODUCT_API_URL);
+                if (!response.ok) {
+                    throw new Error('Failed to load products');
+                }
+
+                const products = await response.json();
+                productsData = Array.isArray(products) ? products : [];
+
+                productsData.sort((a, b) => Number(b.id) - Number(a.id));
+
+                let totalVal = 0;
+                let lowStock = 0;
+                let outStock = 0;
+
+                productsData.forEach(p => {
+                    const stock = Number(p.availableStock || 0);
+                    const basePrice = Number(p.basePrice || 0);
+                    const stockCode = getStockStatusCode(p);
+
+                    totalVal += basePrice * stock;
+
+                    if (stockCode === 'LOW_STOCK') {
+                        lowStock++;
+                    }
+
+                    if (stockCode === 'OUT_OF_STOCK') {
+                        outStock++;
+                    }
+                });
+
+                document.getElementById('totalProductsCount').innerText = productsData.length;
+                document.getElementById('totalInventoryValue').innerText =
+                    '₹' + totalVal.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+                document.getElementById('lowStockCount').innerText = lowStock;
+                document.getElementById('outOfStockCount').innerText = outStock;
+
+                populateFilterCategories();
+                applyProductFilters();
+
+            } catch (error) {
+                console.error('Load products error:', error);
+                document.getElementById('productTableBody').innerHTML = `
+                    <tr>
+                        <td colspan="9" class="py-12 text-center text-red-400">
+                            Unable to load products. Please check backend connection.
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+    </script>
+
+</body>
+</html>

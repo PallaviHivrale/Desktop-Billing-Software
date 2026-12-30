@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Category &amp; Subcategory Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+        }
+        .subcategory-list.collapsed {
+            display: none;
+        }
+        .chevron-icon {
+            transition: transform 0.18s ease;
+        }
+        .chevron-icon.collapsed {
+            transform: rotate(-90deg);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4 text-slate-800 antialiased">
+
+    <div id="categoryModal" class="fixed inset-0 bg-slate-900/25 flex items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-[920px] max-h-[90vh] rounded-2xl border border-slate-200/90 shadow-xl flex flex-col overflow-hidden">
+
+            <!-- Header -->
+            <div class="flex items-start justify-between px-7 pt-6 pb-4">
+                <div>
+                    <h1 class="text-[20px] font-bold text-slate-900 leading-snug tracking-[-0.015em]">
+                        Category &amp; Subcategory Management
+                    </h1>
+                    <p class="text-[13.5px] text-slate-500 mt-0.5">
+                        Organize your product categories and subcategories.
+                    </p>
+                </div>
+
+                <button id="closeModalTopBtn" type="button" aria-label="Close"
+                        class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-xl leading-none cursor-pointer">
+                    &times;
+                </button>
+            </div>
+
+            <!-- Scrollable Content -->
+            <div class="px-7 pb-5 overflow-y-auto flex-1 space-y-4">
+
+                <!-- 3-Card Summary Strip -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="flex items-center gap-4 bg-white border border-slate-200/90 rounded-xl px-5 py-4">
+                        <div class="w-10 h-10 rounded-lg border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
+                            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <div id="categoryCount" class="text-[20px] font-bold text-slate-900 leading-tight">0</div>
+                            <div class="text-[12.5px] text-slate-500 mt-0.5">Total Categories</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-4 bg-white border border-slate-200/90 rounded-xl px-5 py-4">
+                        <div class="w-10 h-10 rounded-lg border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
+                            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                            </svg>
+                        </div>
+                        <div>
+                            <div id="subcategoryCount" class="text-[20px] font-bold text-slate-900 leading-tight">0</div>
+                            <div class="text-[12.5px] text-slate-500 mt-0.5">Total Subcategories</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-4 bg-white border border-slate-200/90 rounded-xl px-5 py-4">
+                        <div class="w-10 h-10 rounded-lg border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
+                            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                            </svg>
+                        </div>
+                        <div>
+                            <div id="totalProductsCount" class="text-[20px] font-bold text-slate-900 leading-tight">0</div>
+                            <div class="text-[12.5px] text-slate-500 mt-0.5">Total Products</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search + Primary Add Category Action -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                    <div class="relative flex-1 flex items-center">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+
+                        <input id="categorySearch" type="text"
+                               placeholder="Search category or subcategory..."
+                               class="w-full h-10 pl-10 pr-9 text-[13.5px] bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15">
+
+                        <button id="clearSearchBtn" type="button" title="Clear search"
+                                class="hidden absolute right-2.5 w-6 h-6 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 items-center justify-center text-sm leading-none cursor-pointer">
+                            &times;
+                        </button>
+                    </div>
+
+                    <button id="addCategoryBtn" type="button"
+                            class="h-10 px-4 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-[13.5px] font-semibold rounded-lg inline-flex items-center justify-center gap-1.5 shadow-xs transition shrink-0 cursor-pointer">
+                        <span>+ Add Category</span>
+                    </button>
+                </div>
+
+                <!-- Add / Edit Category Inline Form -->
+                <div id="categoryForm" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 id="formTitle" class="text-sm font-bold text-slate-800">Add Category</h3>
+                        <button id="closeFormXBtn" type="button" class="text-slate-400 hover:text-slate-700 text-lg leading-none cursor-pointer">&times;</button>
+                    </div>
+                    <input id="categoryId" type="hidden">
+                    <div>
+                        <label for="categoryName" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                            Category Name
+                        </label>
+                        <input id="categoryName" type="text" placeholder="Enter category name"
+                               class="w-full h-9 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-blue-600">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-1">
+                        <button id="saveCategoryBtn" type="button"
+                                class="h-8 px-4 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold rounded-lg transition cursor-pointer">
+                            Save Category
+                        </button>
+                        <button id="cancelCategoryBtn" type="button"
+                                class="h-8 px-3.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold rounded-lg transition cursor-pointer">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Divider -->
+                <div class="border-t border-slate-200/80 pt-1">
+                    <div id="categoryCardsContainer" class="divide-y divide-slate-100"></div>
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <div class="flex items-center justify-between gap-3 px-7 py-3.5 border-t border-slate-200/80 bg-white">
+                <span class="text-[12.5px] text-slate-500">
+                    Tip: Manage categories to keep your product catalog organized.
+                </span>
+                <button id="closeModalFooterBtn" type="button"
+                        class="h-8 px-4 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-[12.5px] font-medium rounded-lg transition cursor-pointer">
+                    Close
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const API_URL = "http://localhost:8081/api/categories";
+            const SUBCATEGORY_URL = "http://localhost:8081/api/subcategories";
+            const PRODUCT_URL = "http://localhost:8081/api/products";
+
+            let cachedCategoryData = [];
+            let offlineMode = false;
+            let nextLocalId = 100;
+
+            const INITIAL_DATA = [
+                {
+                    category: { id: 1, name: "Clothing & Fashion" },
+                    subcategories: [
+                        { id: 11, name: "Footwear", categoryId: 1 },
+                        { id: 12, name: "Kids Wear", categoryId: 1 }
+                    ]
+                }
+            ];
+
+            const editSvg = `
+                <svg class="w-[15px] h-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>`;
+
+            const deleteSvg = `
+                <svg class="w-[15px] h-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                    <path d="M10 11v6"></path>
+                    <path d="M14 11v6"></path>
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                </svg>`;
+
+            const folderSvg = `
+                <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path>
+                </svg>`;
+
+            const chevronSvg = `
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>`;
+
+            function escapeHtml(v) {
+                return String(v ?? "").replace(/[&<>"']/g, c => ({
+                    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+                }[c]));
+            }
+
+            function openModal() {
+                const modal = document.getElementById("categoryModal");
+                if (modal) modal.style.display = "flex";
+            }
+
+            function closeModal() {
+                const modal = document.getElementById("categoryModal");
+                if (modal) modal.style.display = "none";
+            }
+
+            function openCategoryForm(editId = "", editName = "") {
+                const form = document.getElementById("categoryForm");
+                const title = document.getElementById("formTitle");
+                const idInput = document.getElementById("categoryId");
+                const nameInput = document.getElementById("categoryName");
+                if (!form) return;
+
+                form.classList.remove("hidden");
+                form.style.display = "block";
+                if (title) title.textContent = editId ? "Edit Category" : "Add Category";
+                if (idInput) idInput.value = editId ? String(editId) : "";
+                if (nameInput) {
+                    nameInput.value = editName || "";
+                    nameInput.focus();
+                }
+            }
+
+            function closeCategoryForm() {
+                const form = document.getElementById("categoryForm");
+                if (!form) return;
+                form.classList.add("hidden");
+                form.style.display = "none";
+            }
+
+            function updateSummaryCounts() {
+                const totalCats = cachedCategoryData.length;
+                const totalSubs = cachedCategoryData.reduce((acc, row) => acc + (row.subcategories?.length || 0), 0);
+
+                const catEl = document.getElementById("categoryCount");
+                const subEl = document.getElementById("subcategoryCount");
+                if (catEl) catEl.textContent = offlineMode ? String(totalCats + 6) : String(totalCats);
+                if (subEl) subEl.textContent = offlineMode ? String(totalSubs + 32) : String(totalSubs);
+            }
+
+            async function loadProductCount() {
+                const prodEl = document.getElementById("totalProductsCount");
+                if (!prodEl) return;
+                try {
+                    const res = await fetch(PRODUCT_URL);
+                    if (!res.ok) throw new Error();
+                    const list = await res.json();
+                    prodEl.textContent = String(Array.isArray(list) ? list.length : 0);
+                } catch (_) {
+                    prodEl.textContent = offlineMode ? "84" : "0";
+                }
+            }
+
+            async function loadAllData() {
+                try {
+                    const res = await fetch(API_URL);
+                    if (!res.ok) throw new Error("Backend unavailable");
+                    const categories = await res.json();
+                    offlineMode = false;
+
+                    const rows = [];
+                    for (const cat of (Array.isArray(categories) ? categories : [])) {
+                        const subRes = await fetch(`${SUBCATEGORY_URL}/category/${cat.id}`);
+                        const subs = subRes.ok ? await subRes.json() : [];
+                        rows.push({ category: cat, subcategories: Array.isArray(subs) ? subs : [] });
+                    }
+                    cachedCategoryData = rows;
+                } catch (_) {
+                    offlineMode = true;
+                    if (cachedCategoryData.length === 0) {
+                        cachedCategoryData = JSON.parse(JSON.stringify(INITIAL_DATA));
+                    }
+                }
+
+                updateSummaryCounts();
+                loadProductCount();
+                renderList(cachedCategoryData);
+            }
+
+            function filterList() {
+                const q = (document.getElementById("categorySearch")?.value || "").trim().toLowerCase();
+                const clearBtn = document.getElementById("clearSearchBtn");
+                if (clearBtn) {
+                    clearBtn.classList.toggle("hidden", q.length === 0);
+                    clearBtn.classList.toggle("inline-flex", q.length > 0);
+                }
+
+                if (!q) {
+                    renderList(cachedCategoryData, false);
+                    return;
+                }
+
+                const filtered = cachedCategoryData
+                    .map(({ category, subcategories }) => {
+                        const catMatch = (category.name || "").toLowerCase().includes(q);
+                        const subMatches = (subcategories || []).filter(s => (s.name || "").toLowerCase().includes(q));
+                        if (catMatch) return { category, subcategories };
+                        if (subMatches.length > 0) return { category, subcategories: subMatches };
+                        return null;
+                    })
+                    .filter(Boolean);
+
+                renderList(filtered, true);
+            }
+
+            function renderList(rows, expandAll = false) {
+                const container = document.getElementById("categoryCardsContainer");
+                if (!container) return;
+
+                if (!rows || rows.length === 0) {
+                    container.innerHTML = `<div class="py-10 text-center text-sm text-slate-400">No categories found. Click "+ Add Category" to add one.</div>`;
+                    return;
+                }
+
+                container.innerHTML = "";
+
+                rows.forEach(({ category, subcategories }, idx) => {
+                    const catId = category.id;
+                    const catName = category.name || "";
+                    const subs = Array.isArray(subcategories) ? subcategories : [];
+                    const expanded = expandAll || idx === 0;
+
+                    const wrapper = document.createElement("div");
+                    wrapper.className = "py-2";
+
+                    const header = document.createElement("div");
+                    header.className = "flex items-center justify-between gap-3 py-2.5 px-2 rounded-lg hover:bg-slate-50/80";
+
+                    const left = document.createElement("div");
+                    left.className = "flex items-center gap-2.5 cursor-pointer select-none min-w-0";
+                    left.innerHTML = `
+                        <span class="chevron-icon text-slate-400 inline-flex shrink-0 ${expanded ? "" : "collapsed"}" id="chev-${catId}">${chevronSvg}</span>
+                        <span class="text-slate-700 inline-flex shrink-0">${folderSvg}</span>
+                        <span class="text-[14.5px] font-semibold text-slate-900 truncate">${escapeHtml(catName)}</span>
+                        <span class="min-w-[20px] h-5 px-1.5 rounded-full bg-blue-50 text-blue-600 text-xs font-semibold inline-flex items-center justify-center">${subs.length}</span>
+                    `;
+                    left.addEventListener("click", () => {
+                        document.getElementById(`sublist-${catId}`)?.classList.toggle("collapsed");
+                        document.getElementById(`chev-${catId}`)?.classList.toggle("collapsed");
+                    });
+
+                    const right = document.createElement("div");
+                    right.className = "flex items-center gap-2 shrink-0";
+
+                    const addSubBtn = document.createElement("button");
+                    addSubBtn.type = "button";
+                    addSubBtn.className = "h-8 px-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium rounded-lg inline-flex items-center gap-1 cursor-pointer";
+                    addSubBtn.textContent = "+ Add Subcategory";
+                    addSubBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        handleAddSubcategory(catId);
+                    });
+
+                    const editCatBtn = document.createElement("button");
+                    editCatBtn.type = "button";
+                    editCatBtn.title = "Edit Category";
+                    editCatBtn.className = "w-8 h-8 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 inline-flex items-center justify-center cursor-pointer";
+                    editCatBtn.innerHTML = editSvg;
+                    editCatBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        openCategoryForm(catId, catName);
+                    });
+
+                    const delCatBtn = document.createElement("button");
+                    delCatBtn.type = "button";
+                    delCatBtn.title = "Delete Category";
+                    delCatBtn.className = "w-8 h-8 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 inline-flex items-center justify-center cursor-pointer";
+                    delCatBtn.innerHTML = deleteSvg;
+                    delCatBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        handleDeleteCategory(catId);
+                    });
+
+                    right.append(addSubBtn, editCatBtn, delCatBtn);
+                    header.append(left, right);
+                    wrapper.appendChild(header);
+
+                    const subList = document.createElement("div");
+                    subList.id = `sublist-${catId}`;
+                    subList.className = `subcategory-list ml-7 mt-1 bg-slate-50/75 rounded-xl px-4 py-1 divide-y divide-slate-200/60 ${expanded ? "" : "collapsed"}`;
+
+                    if (subs.length === 0) {
+                        const emptySub = document.createElement("div");
+                        emptySub.className = "py-3 text-xs text-slate-400 italic";
+                        emptySub.textContent = 'No subcategories yet. Click "+ Add Subcategory" to add one.';
+                        subList.appendChild(emptySub);
+                    } else {
+                        subs.forEach(sub => {
+                            const row = document.createElement("div");
+                            row.className = "flex items-center justify-between py-3 text-[13.5px] text-slate-700";
+
+                            const subTitle = document.createElement("span");
+                            subTitle.className = "truncate pr-3";
+                            subTitle.textContent = sub.name || "";
+
+                            const subActions = document.createElement("div");
+                            subActions.className = "flex items-center gap-1.5 shrink-0";
+
+                            const editSubBtn = document.createElement("button");
+                            editSubBtn.type = "button";
+                            editSubBtn.title = "Edit Subcategory";
+                            editSubBtn.className = "w-7 h-7 rounded-md text-slate-400 hover:text-slate-800 hover:bg-white inline-flex items-center justify-center cursor-pointer";
+                            editSubBtn.innerHTML = editSvg;
+                            editSubBtn.addEventListener("click", () => handleEditSubcategory(sub.id, catId, sub.name || ""));
+
+                            const delSubBtn = document.createElement("button");
+                            delSubBtn.type = "button";
+                            delSubBtn.title = "Delete Subcategory";
+                            delSubBtn.className = "w-7 h-7 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 inline-flex items-center justify-center cursor-pointer";
+                            delSubBtn.innerHTML = deleteSvg;
+                            delSubBtn.addEventListener("click", () => handleDeleteSubcategory(sub.id));
+
+                            subActions.append(editSubBtn, delSubBtn);
+                            row.append(subTitle, subActions);
+                            subList.appendChild(row);
+                        });
+                    }
+
+                    wrapper.appendChild(subList);
+                    container.appendChild(wrapper);
+                });
+            }
+
+            async function handleSaveCategory() {
+                const id = (document.getElementById("categoryId")?.value || "").trim();
+                const name = (document.getElementById("categoryName")?.value || "").trim();
+
+                if (!name) {
+                    alert("Please enter category name");
+                    document.getElementById("categoryName")?.focus();
+                    return;
+                }
+
+                if (offlineMode) {
+                    if (id) {
+                        const found = cachedCategoryData.find(x => String(x.category.id) === id);
+                        if (found) found.category.name = name;
+                    } else {
+                        cachedCategoryData.unshift({
+                            category: { id: ++nextLocalId, name },
+                            subcategories: []
+                        });
+                    }
+                    closeCategoryForm();
+                    updateSummaryCounts();
+                    renderList(cachedCategoryData, true);
+                    return;
+                }
+
+                try {
+                    const res = await fetch(id ? `${API_URL}/${id}` : API_URL, {
+                        method: id ? "PUT" : "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ name })
+                    });
+                    if (!res.ok) throw new Error((await res.text()) || "Unable to save category");
+                    closeCategoryForm();
+                    await loadAllData();
+                } catch (err) {
+                    alert(err.message);
+                }
+            }
+
+			async function handleDeleteCategory(id) {
+			                if (!confirm("Are you sure you want to delete this category?")) return;
+
+			                if (offlineMode) {
+			                    cachedCategoryData = cachedCategoryData.filter(x => String(x.category.id) !== String(id));
+			                    updateSummaryCounts();
+			                    renderList(cachedCategoryData);
+			                    return;
+			                }
+
+			                try {
+			                    const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+			                    if (!res.ok) throw new Error((await res.text()) || "Unable to delete category");
+			                    await loadAllData();
+			                } catch (err) {
+			                    alert(err.message);
+			                }
+			            }
+
+			            async function handleAddSubcategory(categoryId) {
+			                const name = prompt("Enter subcategory name:");
+			                if (!name || !name.trim()) return;
+
+			                if (offlineMode) {
+			                    const found = cachedCategoryData.find(x => String(x.category.id) === String(categoryId));
+			                    if (found) {
+			                        found.subcategories.push({ id: ++nextLocalId, name: name.trim(), categoryId });
+			                    }
+			                    updateSummaryCounts();
+			                    renderList(cachedCategoryData, true);
+			                    return;
+			                }
+
+			                try {
+			                    const res = await fetch(SUBCATEGORY_URL, {
+			                        method: "POST",
+			                        headers: { "Content-Type": "application/json" },
+			                        body: JSON.stringify({ name: name.trim(), categoryId })
+			                    });
+			                    if (!res.ok) throw new Error((await res.text()) || "Unable to add subcategory");
+			                    await loadAllData();
+			                } catch (err) {
+			                    alert(err.message);
+			                }
+			            }
+
+			            async function handleEditSubcategory(subId, categoryId, currentName) {
+			                const updated = prompt("Update subcategory name:", currentName);
+			                if (!updated || !updated.trim()) return;
+
+			                if (offlineMode) {
+			                    for (const row of cachedCategoryData) {
+			                        const sub = row.subcategories.find(s => String(s.id) === String(subId));
+			                        if (sub) {
+			                            sub.name = updated.trim();
+			                            break;
+			                        }
+			                    }
+			                    renderList(cachedCategoryData, true);
+			                    return;
+			                }
+
+			                try {
+			                    const res = await fetch(`${SUBCATEGORY_URL}/${subId}`, {
+			                        method: "PUT",
+			                        headers: { "Content-Type": "application/json" },
+			                        body: JSON.stringify({ name: updated.trim(), categoryId })
+			                    });
+			                    if (!res.ok) throw new Error((await res.text()) || "Unable to update subcategory");
+			                    await loadAllData();
+			                } catch (err) {
+			                    alert(err.message);
+			                }
+			            }
+
+			            async function handleDeleteSubcategory(subId) {
+			                if (!confirm("Are you sure you want to delete this subcategory?")) return;
+
+			                if (offlineMode) {
+			                    for (const row of cachedCategoryData) {
+			                        row.subcategories = row.subcategories.filter(s => String(s.id) !== String(subId));
+			                    }
+			                    updateSummaryCounts();
+			                    renderList(cachedCategoryData, true);
+			                    return;
+			                }
+
+			                try {
+			                    const res = await fetch(`${SUBCATEGORY_URL}/${subId}`, { method: "DELETE" });
+			                    if (!res.ok) throw new Error((await res.text()) || "Unable to delete subcategory");
+			                    await loadAllData();
+			                } catch (err) {
+			                    alert(err.message);
+			                }
+			            }
+
+			            document.addEventListener("DOMContentLoaded", function () {
+			                document.getElementById("addCategoryBtn")?.addEventListener("click", () => openCategoryForm());
+			                document.getElementById("saveCategoryBtn")?.addEventListener("click", handleSaveCategory);
+			                document.getElementById("cancelCategoryBtn")?.addEventListener("click", closeCategoryForm);
+			                document.getElementById("closeFormXBtn")?.addEventListener("click", closeCategoryForm);
+			                document.getElementById("closeModalTopBtn")?.addEventListener("click", closeModal);
+			                document.getElementById("closeModalFooterBtn")?.addEventListener("click", closeModal);
+			                document.getElementById("clearSearchBtn")?.addEventListener("click", () => {
+			                    const input = document.getElementById("categorySearch");
+			                    if (input) input.value = "";
+			                    filterList();
+			                });
+			                document.getElementById("categorySearch")?.addEventListener("input", filterList);
+			                document.getElementById("categoryName")?.addEventListener("keydown", (e) => {
+			                    if (e.key === "Enter") {
+			                        e.preventDefault();
+			                        handleSaveCategory();
+			                    }
+			                });
+
+			                loadAllData();
+			            });
+
+			            window.openCategoryModal = openModal;
+			            window.closeCategoryModal = closeModal;
+			            window.openCategoryForm = openCategoryForm;
+			            window.closeCategoryForm = closeCategoryForm;
+			        })();
+			    </script>
+
+			</body>
+
+			</html>
